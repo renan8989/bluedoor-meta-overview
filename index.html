@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bluedoor Meta Ads Hub</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --card: #13132b;
+    --card2: #1a1a35;
+    --border: #2a2a55;
+    --accent1: #6c63ff;
+    --accent2: #00d4ff;
+    --accent3: #ff6b9d;
+    --accent4: #ffd166;
+    --green: #06d6a0;
+    --red: #ef476f;
+    --text: #e8e8f0;
+    --muted: #8888aa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: linear-gradient(135deg, #0d0d1a 0%, #1a1a35 100%); border-bottom: 1px solid var(--border); padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .header-logo { height: 48px; width: auto; }
+  .header-title h1 { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+  .header-title p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .live-badge { background: rgba(6,214,160,0.15); border: 1px solid var(--green); color: var(--green); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+  .header-right { text-align: right; }
+  .header-right .update-info { font-size: 0.75rem; color: var(--muted); }
+
+  /* TABS */
+  .tabs-bar { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; gap: 4px; overflow-x: auto; }
+  .tab-btn { background: none; border: none; color: var(--muted); padding: 14px 20px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent1); border-bottom-color: var(--accent1); }
+  .tab-btn.overview-tab.active { color: var(--accent4); border-bottom-color: var(--accent4); }
+
+  /* NOTICE */
+  .notice { background: rgba(108,99,255,0.08); border-left: 3px solid var(--accent1); margin: 20px 32px 0; padding: 10px 16px; border-radius: 4px; font-size: 0.82rem; color: var(--muted); }
+
+  /* CONTENT */
+  .tab-content { display: none; padding: 24px 32px 40px; }
+  .tab-content.active { display: block; }
+
+  /* CAMPAIGN BANNER */
+  .campaign-banner { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 20px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .campaign-banner .c-name { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+  .campaign-banner .c-period { font-size: 0.8rem; color: var(--muted); }
+  .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+  .status-active { background: rgba(6,214,160,0.15); border: 1px solid var(--green); color: var(--green); }
+
+  /* SECTION */
+  .section-title { font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin: 28px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+  /* KPI GRID */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-bottom: 8px; }
+  .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; position: relative; overflow: hidden; }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .kpi-card.c1::before { background: var(--accent1); }
+  .kpi-card.c2::before { background: var(--accent2); }
+  .kpi-card.c3::before { background: var(--accent3); }
+  .kpi-card.c4::before { background: var(--green); }
+  .kpi-card.c5::before { background: var(--accent4); }
+  .kpi-card.c6::before { background: #ff9f43; }
+  .kpi-card.c7::before { background: #a29bfe; }
+  .kpi-card.c8::before { background: #fd79a8; }
+  .kpi-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .kpi-value { font-size: 1.6rem; font-weight: 800; color: var(--text); line-height: 1; }
+  .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+
+  /* CHART GRID */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .chart-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .chart-grid-1 { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+  .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+  .chart-card h3 { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 16px; }
+  .chart-card canvas { max-height: 260px; }
+
+  /* GENDER CARDS */
+  .gender-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .gender-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; text-align: center; }
+  .gender-icon { font-size: 2rem; margin-bottom: 8px; }
+  .gender-name { font-size: 0.85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  .gender-leads { font-size: 2.2rem; font-weight: 800; color: var(--text); }
+  .gender-leads-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; }
+  .gender-cpl { font-size: 1.1rem; font-weight: 700; color: var(--accent4); }
+  .gender-cpl-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; }
+  .gender-pct { font-size: 0.85rem; color: var(--muted); }
+
+  /* PLATFORM TABLE */
+  .platform-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .platform-table th { text-align: left; padding: 8px 12px; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
+  .platform-table td { padding: 10px 12px; border-bottom: 1px solid rgba(42,42,85,0.5); }
+  .platform-table tr:last-child td { border-bottom: none; }
+  .platform-name { font-weight: 700; text-transform: capitalize; }
+
+  /* WEEKLY TABLE */
+  .weekly-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 16px; }
+  .weekly-table th { text-align: left; padding: 8px 12px; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
+  .weekly-table td { padding: 10px 12px; border-bottom: 1px solid rgba(42,42,85,0.5); }
+  .weekly-table tr:last-child td { border-bottom: none; }
+  .best-week { background: rgba(6,214,160,0.06); }
+
+  /* FUNNEL */
+  .funnel { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 20px 0; }
+  .funnel-step { text-align: center; }
+  .funnel-box { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; min-width: 110px; }
+  .funnel-num { font-size: 1.4rem; font-weight: 800; color: var(--text); }
+  .funnel-label { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+  .funnel-arrow { font-size: 1.2rem; color: var(--border); }
+  .funnel-pct { font-size: 0.7rem; color: var(--accent2); margin-top: 4px; }
+
+  /* ANALYSIS CARDS */
+  .analysis-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 8px; }
+  .analysis-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .analysis-card.positive { border-left: 3px solid var(--green); }
+  .analysis-card.warning { border-left: 3px solid var(--accent4); }
+  .analysis-card.action { border-left: 3px solid var(--accent1); }
+  .analysis-icon { font-size: 1.4rem; }
+  .analysis-title { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+  .analysis-text { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+  .analysis-badge { align-self: flex-start; padding: 2px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; }
+  .badge-green { background: rgba(6,214,160,0.15); color: var(--green); }
+  .badge-yellow { background: rgba(255,209,102,0.15); color: var(--accent4); }
+  .badge-blue { background: rgba(108,99,255,0.15); color: var(--accent1); }
+
+  /* ===== OVERVIEW (VISÃO GERAL) ===== */
+  .overview-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .overview-campaign-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .overview-campaign-card .oc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .overview-campaign-card .oc-name { font-size: 1rem; font-weight: 700; color: var(--text); }
+  .overview-campaign-card .oc-period { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .oc-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .oc-kpi { background: var(--card2); border-radius: 8px; padding: 10px 14px; }
+  .oc-kpi-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
+  .oc-kpi-value { font-size: 1.2rem; font-weight: 800; color: var(--text); }
+  .oc-kpi-value.highlight { color: var(--green); }
+
+  .comparison-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .comparison-table th { text-align: left; padding: 10px 14px; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid var(--border); }
+  .comparison-table td { padding: 12px 14px; border-bottom: 1px solid rgba(42,42,85,0.5); }
+  .comparison-table tr:last-child td { border-bottom: none; }
+  .comparison-table .metric-name { font-weight: 600; color: var(--text); }
+  .comparison-table .better { color: var(--green); font-weight: 700; }
+  .comparison-table .worse { color: var(--red); }
+  .comparison-table .neutral { color: var(--muted); }
+  .winner-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 0.65rem; font-weight: 700; margin-left: 6px; background: rgba(6,214,160,0.15); color: var(--green); }
+
+  .overview-bar-section { margin-bottom: 24px; }
+  .bar-compare { display: flex; flex-direction: column; gap: 14px; }
+  .bar-item { display: grid; grid-template-columns: 140px 1fr 100px; align-items: center; gap: 12px; }
+  .bar-label { font-size: 0.8rem; color: var(--muted); text-align: right; }
+  .bar-track { background: var(--card2); border-radius: 4px; height: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+  .bar-fill.oceana { background: linear-gradient(90deg, var(--accent1), var(--accent2)); }
+  .bar-fill.blue-houses { background: linear-gradient(90deg, var(--accent3), var(--accent4)); }
+  .bar-value { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+
+  .overview-insight { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  .overview-insight h3 { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 14px; }
+  .insight-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .insight-item { background: var(--card2); border-radius: 8px; padding: 14px; }
+  .insight-item .i-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
+  .insight-item .i-value { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+  .insight-item .i-sub { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+  /* EXPORT */
+  .export-section { text-align: center; padding: 32px 0 16px; }
+  .export-btn { background: linear-gradient(135deg, var(--accent1), var(--accent2)); border: none; color: #fff; padding: 14px 36px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: opacity 0.2s; }
+  .export-btn:hover { opacity: 0.85; }
+
+  /* FOOTER */
+  .footer { text-align: center; padding: 20px; color: var(--muted); font-size: 0.75rem; border-top: 1px solid var(--border); }
+
+  @media (max-width: 700px) {
+    .chart-grid, .chart-grid-3, .gender-grid, .overview-hero { grid-template-columns: 1fr; }
+    .tabs-bar { padding: 0 16px; }
+    .tab-content { padding: 16px; }
+    .header { padding: 12px 16px; }
+    .bar-item { grid-template-columns: 100px 1fr 80px; }
+  }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .header { background: #fff; border-bottom: 2px solid #ddd; }
+    .tabs-bar, .export-section { display: none; }
+    .tab-content { display: block !important; padding: 16px; }
+    .kpi-card, .chart-card, .gender-card, .analysis-card, .overview-campaign-card, .overview-insight { background: #f9f9f9; border: 1px solid #ddd; break-inside: avoid; }
+    .kpi-value, .gender-leads, .oc-kpi-value { color: #000; }
+    .kpi-label, .kpi-sub, .gender-name, .gender-leads-label, .gender-cpl-label, .gender-pct, .analysis-text, .muted { color: #555; }
+    canvas { max-height: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <img src="assets/logo.png" alt="Blue Door" class="header-logo">
+    <div class="header-title">
+      <h1>Bluedoor Meta Ads Hub</h1>
+      <p>Conta: act_1453008295739427</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="live-badge">● AO VIVO</span>
+    <div class="update-info" style="margin-top:6px;" id="lastUpdate">Última atualização: —</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar">
+  <button class="tab-btn overview-tab active" onclick="switchTab('overview')">📊 Visão Geral</button>
+  <button class="tab-btn" onclick="switchTab('oceana')">🏌️ Oceana Golf</button>
+  <button class="tab-btn" onclick="switchTab('blue_houses')">🏠 Blue Houses</button>
+</div>
+
+<div class="notice">Os dados desta dashboard são atualizados semanalmente toda segunda-feira às 09:00 BRT via Manus.</div>
+
+<!-- ============================================================ -->
+<!-- TAB: VISÃO GERAL -->
+<!-- ============================================================ -->
+<div id="tab-overview" class="tab-content active">
+
+  <div class="section-title">Resumo das Campanhas Ativas</div>
+  <div class="overview-hero" id="overviewHero"></div>
+
+  <div class="section-title">Comparativo de Indicadores</div>
+  <div class="chart-card" style="margin-bottom:16px;">
+    <h3>Métricas Lado a Lado — Oceana Golf vs. Blue Houses</h3>
+    <table class="comparison-table" id="comparisonTable"></table>
+  </div>
+
+  <div class="section-title">Comparativo Visual</div>
+  <div class="chart-grid" style="margin-bottom:16px;">
+    <div class="chart-card">
+      <h3>Leads por Campanha</h3>
+      <canvas id="ov-chartLeads"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Investimento por Campanha (R$)</h3>
+      <canvas id="ov-chartSpend"></canvas>
+    </div>
+  </div>
+  <div class="chart-grid" style="margin-bottom:16px;">
+    <div class="chart-card">
+      <h3>Custo por Lead (R$)</h3>
+      <canvas id="ov-chartCPL"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>CTR (todos) por Campanha (%)</h3>
+      <canvas id="ov-chartCTR"></canvas>
+    </div>
+  </div>
+
+  <div class="section-title">Desempenho por Gênero — Comparativo</div>
+  <div class="chart-grid" style="margin-bottom:16px;">
+    <div class="chart-card">
+      <h3>Leads por Gênero — Oceana Golf</h3>
+      <canvas id="ov-genderOceana"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Leads por Gênero — Blue Houses</h3>
+      <canvas id="ov-genderBH"></canvas>
+    </div>
+  </div>
+
+  <div class="section-title">Desempenho por Plataforma — Comparativo</div>
+  <div class="chart-grid" style="margin-bottom:16px;">
+    <div class="chart-card">
+      <h3>Leads por Plataforma — Oceana Golf</h3>
+      <canvas id="ov-platOceana"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Leads por Plataforma — Blue Houses</h3>
+      <canvas id="ov-platBH"></canvas>
+    </div>
+  </div>
+
+  <div class="section-title">Totais Consolidados</div>
+  <div class="overview-insight">
+    <h3>Soma de todas as campanhas ativas</h3>
+    <div class="insight-grid" id="consolidatedGrid"></div>
+  </div>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB: OCEANA GOLF -->
+<!-- ============================================================ -->
+<div id="tab-oceana" class="tab-content">
+  <div class="campaign-banner" id="oceana-banner"></div>
+  <div class="section-title">Indicadores Principais</div>
+  <div class="kpi-grid" id="oceana-kpis"></div>
+  <div class="section-title">Distribuição de Métricas</div>
+  <div class="chart-grid">
+    <div class="chart-card"><h3>Cliques (todos) vs. Link clicks</h3><canvas id="o-chartClicks"></canvas></div>
+    <div class="chart-card"><h3>Distribuição do Investimento</h3><canvas id="o-chartSpend"></canvas></div>
+  </div>
+  <div class="section-title">Desempenho por Gênero</div>
+  <div class="gender-grid" id="oceana-gender"></div>
+  <div class="chart-card" style="margin-bottom:16px;"><h3>Comparativo por Gênero — Leads, Custo por Lead e CTR (todos)</h3><canvas id="o-chartGender"></canvas></div>
+  <div class="section-title">Distribuição por Faixa Etária</div>
+  <div class="chart-card" style="margin-bottom:16px;"><h3>Leads e Investimento por Faixa Etária</h3><canvas id="o-chartAge"></canvas></div>
+  <div class="section-title">Desempenho por Plataforma</div>
+  <div class="chart-grid">
+    <div class="chart-card"><h3>Investimento por Plataforma (R$)</h3><canvas id="o-chartPlatformSpend"></canvas></div>
+    <div class="chart-card"><h3>Leads por Plataforma</h3><canvas id="o-chartPlatformLeads"></canvas></div>
+  </div>
+  <div class="chart-card" style="margin-bottom:16px;"><h3>Tabela de Plataformas</h3><table class="platform-table" id="o-platformTable"></table></div>
+  <div class="section-title">Distribuição de Orçamento por Criativo</div>
+  <div class="chart-grid">
+    <div class="chart-card"><h3>% de Investimento por Criativo</h3><canvas id="o-chartCreativePie"></canvas></div>
+    <div class="chart-card"><h3>Leads por Criativo</h3><canvas id="o-chartCreativeLeads"></canvas></div>
+  </div>
+  <div class="section-title">Evolução Semanal</div>
+  <div class="chart-card" style="margin-bottom:16px;"><h3>Leads e CPL por Semana</h3><canvas id="o-chartWeekly"></canvas></div>
+  <div class="chart-card" style="margin-bottom:16px;"><table class="weekly-table" id="o-weeklyTable"></table></div>
+  <div class="section-title">Funil de Conversão</div>
+  <div class="chart-card" style="margin-bottom:16px;"><h3>Jornada do Público — Impressões até Lead</h3><div class="funnel" id="o-funnel"></div></div>
+  <div class="section-title">O que está funcionando — Pontos Fortes</div>
+  <div class="analysis-grid" id="o-strengths"></div>
+  <div class="section-title">O que precisa de melhoria</div>
+  <div class="analysis-grid" id="o-weaknesses"></div>
+  <div class="section-title">Próximos Passos — Ações Recomendadas</div>
+  <div class="analysis-grid" id="o-actions"></div>
+  <div class="section-title">Campanha Ativa</div>
+  <div class="campaign-banner" id="oceana-active-banner"></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB: BLUE HOUSES -->
+<!-- ============================================================ -->
+<div id="tab-blue_houses" class="tab-content">
+  <div class="campaign-banner" id="bh-banner"></div>
+  <div class="section-title">Indicadores Principais</div>
+  <div class="kpi-grid" id="bh-kpis"></div>
+  <div class="section-title">Distribuição de Métricas</div>
+  <div class="chart-grid">
+    <div class="chart-card"><h3>Cliques (todos) vs. Link clicks</h3><canvas id="b-chartClicks"></canvas></div>
+    <div class="chart-card"><h3>Distribuição do Investimento</h3><canvas id="b-chartSpend"></canvas></div>
+  </div>
+  <div class="section-title">Desempenho por Gênero</div>
+  <div class="gender-grid" id="bh-gender"></div>
+  <div class="chart-card" style="margin-bottom:16px;"><h3>Comparativo por Gênero — Leads, Custo por Lead e CTR (todos)</h3><canvas id="b-chartGender"></canvas></div>
+  <div class="section-title">Distribuição por Faixa Etária</div>
+  <div class="chart-card" style="margin-bottom:16px;"><h3>Leads e Investimento por Faixa Etária</h3><canvas id="b-chartAge"></canvas></div>
+  <div class="section-title">Desempenho por Plataforma</div>
+  <div class="chart-grid">
+    <div class="chart-card"><h3>Investimento por Plataforma (R$)</h3><canvas id="b-chartPlatformSpend"></canvas></div>
+    <div class="chart-card"><h3>Leads por Plataforma</h3><canvas id="b-chartPlatformLeads"></canvas></div>
+  </div>
+  <div class="chart-card" style="margin-bottom:16px;"><h3>Tabela de Plataformas</h3><table class="platform-table" id="b-platformTable"></table></div>
+  <div class="section-title">Distribuição de Orçamento por Criativo</div>
+  <div class="chart-grid">
+    <div class="chart-card"><h3>% de Investimento por Criativo</h3><canvas id="b-chartCreativePie"></canvas></div>
+    <div class="chart-card"><h3>Leads por Criativo</h3><canvas id="b-chartCreativeLeads"></canvas></div>
+  </div>
+  <div class="section-title">Evolução Semanal</div>
+  <div class="chart-card" style="margin-bottom:16px;"><h3>Leads e CPL por Semana</h3><canvas id="b-chartWeekly"></canvas></div>
+  <div class="chart-card" style="margin-bottom:16px;"><table class="weekly-table" id="b-weeklyTable"></table></div>
+  <div class="section-title">Funil de Conversão</div>
+  <div class="chart-card" style="margin-bottom:16px;"><h3>Jornada do Público — Impressões até Lead</h3><div class="funnel" id="b-funnel"></div></div>
+  <div class="section-title">O que está funcionando — Pontos Fortes</div>
+  <div class="analysis-grid" id="b-strengths"></div>
+  <div class="section-title">O que precisa de melhoria</div>
+  <div class="analysis-grid" id="b-weaknesses"></div>
+  <div class="section-title">Próximos Passos — Ações Recomendadas</div>
+  <div class="analysis-grid" id="b-actions"></div>
+  <div class="section-title">Campanha Ativa</div>
+  <div class="campaign-banner" id="bh-active-banner"></div>
+</div>
+
+<!-- EXPORT -->
+<div class="export-section">
+  <button class="export-btn" onclick="exportPDF()">⬇ Exportar PDF</button>
+</div>
+
+<div class="footer">
+  <a href="https://github.com/renan8989/bluedoor-meta-overview" style="color:var(--muted);">GitHub</a> · Bluedoor Meta Ads Hub · Dados via Meta Marketing API
+</div>
+
+<script>
+// ─── TAB SWITCH ───────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────
+const fmtN = n => n >= 1000 ? (n/1000).toFixed(1) + 'K' : n.toString();
+const fmtR = n => 'R$ ' + Number(n).toFixed(2).replace('.', ',');
+const fmtP = n => Number(n).toFixed(2).replace('.', ',') + '%';
+
+const CHART_DEFAULTS = {
+  responsive: true,
+  maintainAspectRatio: true,
+  plugins: { legend: { labels: { color: '#8888aa', font: { size: 11 } } } },
+  scales: {
+    x: { ticks: { color: '#8888aa' }, grid: { color: 'rgba(42,42,85,0.5)' } },
+    y: { ticks: { color: '#8888aa' }, grid: { color: 'rgba(42,42,85,0.5)' } }
+  }
+};
+
+function mkChart(id, cfg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  return new Chart(el, cfg);
+}
+
+// ─── RENDER CAMPAIGN TAB ─────────────────────────────────────
+function renderCampaignTab(prefix, d) {
+  const o = d.overview;
+
+  // Banner
+  const banner = document.getElementById(prefix + '-banner');
+  if (banner) banner.innerHTML = `
+    <div><div class="c-name">${d.campaign_name}</div><div class="c-period">${d.date_range.start} – ${d.date_range.end}</div></div>
+    <span class="status-badge status-active">● ATIVA</span>`;
+
+  // KPIs
+  const kpiEl = document.getElementById(prefix + '-kpis');
+  if (kpiEl) kpiEl.innerHTML = [
+    { label: 'Impressões', val: fmtN(o.impressions), sub: 'Exibições do anúncio', c: 'c1' },
+    { label: 'Alcance', val: fmtN(o.reach), sub: 'Accounts Center accounts', c: 'c2' },
+    { label: 'Frequência', val: Number(o.frequency).toFixed(2), sub: 'Visualizações por conta', c: 'c3' },
+    { label: 'Leads', val: o.leads, sub: 'Cadastros gerados', c: 'c4' },
+    { label: 'Valor Usado', val: fmtR(o.spend), sub: 'Investimento total (BRL)', c: 'c5' },
+    { label: 'Custo por Lead', val: fmtR(o.cost_per_lead), sub: 'Por cadastro (BRL)', c: 'c6' },
+    { label: 'CPM', val: fmtR(o.cpm), sub: 'Custo por 1.000 impressões', c: 'c7' },
+    { label: 'CTR (todos)', val: fmtP(o.ctr_all), sub: 'Taxa de cliques', c: 'c8' }
+  ].map(k => `<div class="kpi-card ${k.c}"><div class="kpi-label">${k.label}</div><div class="kpi-value">${k.val}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
+
+  // Cliques vs Link clicks
+  const p = prefix === 'oceana' ? 'o' : 'b';
+  mkChart(p + '-chartClicks', { type: 'bar', data: {
+    labels: ['Cliques (todos)', 'Link clicks'],
+    datasets: [{ data: [o.clicks_all, o.link_clicks], backgroundColor: ['#6c63ff','#00d4ff'], borderRadius: 6 }]
+  }, options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } } });
+
+  // Distribuição do Investimento
+  const budget = d.date_range ? o.spend : o.spend;
+  mkChart(p + '-chartSpend', { type: 'doughnut', data: {
+    labels: ['Investido', 'Restante estimado'],
+    datasets: [{ data: [o.spend, Math.max(0, 3000 - o.spend)], backgroundColor: ['#6c63ff','#1a1a35'], borderWidth: 0 }]
+  }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#8888aa' } } } } });
+
+  // Gender cards
+  const gEl = document.getElementById(prefix + '-gender');
+  if (gEl && d.gender_breakdown) {
+    const total = d.gender_breakdown.reduce((s, g) => s + g.leads, 0);
+    gEl.innerHTML = d.gender_breakdown.map(g => {
+      const icon = g.gender === 'male' ? '♂' : '♀';
+      const name = g.gender === 'male' ? 'Masculino' : 'Feminino';
+      const pct = total > 0 ? ((g.leads / total) * 100).toFixed(0) : 0;
+      return `<div class="gender-card">
+        <div class="gender-icon">${icon}</div>
+        <div class="gender-name">${name}</div>
+        <div class="gender-leads">${g.leads}</div><div class="gender-leads-label">Leads</div>
+        <div class="gender-cpl">${fmtR(g.cost_per_lead)}</div><div class="gender-cpl-label">Custo por lead</div>
+        <div class="gender-pct">${pct}% dos leads</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Gender chart
+  if (d.gender_breakdown) {
+    const gLabels = d.gender_breakdown.map(g => g.gender === 'male' ? 'Masculino' : 'Feminino');
+    mkChart(p + '-chartGender', { type: 'bar', data: {
+      labels: gLabels,
+      datasets: [
+        { label: 'Leads', data: d.gender_breakdown.map(g => g.leads), backgroundColor: '#6c63ff', borderRadius: 6, yAxisID: 'y' },
+        { label: 'CPL (R$)', data: d.gender_breakdown.map(g => g.cost_per_lead), backgroundColor: '#ffd166', borderRadius: 6, yAxisID: 'y1' }
+      ]
+    }, options: { ...CHART_DEFAULTS, scales: {
+      x: { ticks: { color: '#8888aa' }, grid: { color: 'rgba(42,42,85,0.5)' } },
+      y: { ticks: { color: '#8888aa' }, grid: { color: 'rgba(42,42,85,0.5)' }, position: 'left' },
+      y1: { ticks: { color: '#ffd166' }, grid: { drawOnChartArea: false }, position: 'right' }
+    } } });
+  }
+
+  // Age chart
+  if (d.age_breakdown) {
+    const ages = d.age_breakdown;
+    mkChart(p + '-chartAge', { type: 'bar', data: {
+      labels: ages.map(a => a.age),
+      datasets: [
+        { label: 'Leads', data: ages.map(a => a.leads), backgroundColor: '#6c63ff', borderRadius: 6, yAxisID: 'y' },
+        { label: 'Investimento (R$)', data: ages.map(a => a.spend), type: 'line', borderColor: '#ff6b9d', backgroundColor: 'rgba(255,107,157,0.1)', tension: 0.4, yAxisID: 'y1', fill: true }
+      ]
+    }, options: { ...CHART_DEFAULTS, scales: {
+      x: { ticks: { color: '#8888aa' }, grid: { color: 'rgba(42,42,85,0.5)' } },
+      y: { ticks: { color: '#8888aa' }, grid: { color: 'rgba(42,42,85,0.5)' }, position: 'left' },
+      y1: { ticks: { color: '#ff6b9d' }, grid: { drawOnChartArea: false }, position: 'right' }
+    } } });
+  }
+
+  // Platform charts
+  if (d.platform_breakdown) {
+    const plats = d.platform_breakdown;
+    const pLabels = plats.map(p => p.platform.charAt(0).toUpperCase() + p.platform.slice(1));
+    mkChart(p + '-chartPlatformSpend', { type: 'bar', data: {
+      labels: pLabels,
+      datasets: [{ label: 'Investimento (R$)', data: plats.map(x => x.spend), backgroundColor: ['#6c63ff','#ff6b9d'], borderRadius: 6 }]
+    }, options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } } });
+    mkChart(p + '-chartPlatformLeads', { type: 'bar', data: {
+      labels: pLabels,
+      datasets: [{ label: 'Leads', data: plats.map(x => x.leads), backgroundColor: ['#00d4ff','#ffd166'], borderRadius: 6 }]
+    }, options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } } });
+
+    const tEl = document.getElementById(p + '-platformTable');
+    if (tEl) {
+      tEl.innerHTML = `<thead><tr><th>Plataforma</th><th>Impressões</th><th>Alcance</th><th>CTR (todos)</th><th>Leads</th><th>Investimento</th><th>CPL</th></tr></thead><tbody>` +
+        plats.map(x => `<tr><td class="platform-name">${x.platform}</td><td>${fmtN(x.impressions)}</td><td>${fmtN(x.reach)}</td><td>${fmtP(x.ctr_all)}</td><td>${x.leads}</td><td>${fmtR(x.spend)}</td><td>${fmtR(x.cost_per_lead)}</td></tr>`).join('') +
+        `</tbody>`;
+    }
+  }
+
+  // Creative charts
+  if (d.creative_breakdown) {
+    const crs = d.creative_breakdown;
+    const totalSpend = crs.reduce((s, c) => s + c.spend, 0);
+    mkChart(p + '-chartCreativePie', { type: 'pie', data: {
+      labels: crs.map(c => c.ad_name),
+      datasets: [{ data: crs.map(c => ((c.spend / totalSpend) * 100).toFixed(1)), backgroundColor: ['#6c63ff','#00d4ff','#ff6b9d','#ffd166','#06d6a0'], borderWidth: 0 }]
+    }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#8888aa' } } } } });
+    mkChart(p + '-chartCreativeLeads', { type: 'bar', data: {
+      labels: crs.map(c => c.ad_name),
+      datasets: [{ label: 'Leads', data: crs.map(c => c.leads), backgroundColor: '#6c63ff', borderRadius: 6 }]
+    }, options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } } });
+  }
+
+  // Weekly chart
+  if (d.weekly_breakdown) {
+    const wks = d.weekly_breakdown;
+    mkChart(p + '-chartWeekly', { type: 'bar', data: {
+      labels: wks.map(w => w.week),
+      datasets: [
+        { label: 'Leads', data: wks.map(w => w.leads), backgroundColor: '#6c63ff', borderRadius: 6, yAxisID: 'y' },
+        { label: 'CPL (R$)', data: wks.map(w => w.cost_per_lead), type: 'line', borderColor: '#ffd166', backgroundColor: 'rgba(255,209,102,0.1)', tension: 0.4, yAxisID: 'y1', fill: false }
+      ]
+    }, options: { ...CHART_DEFAULTS, scales: {
+      x: { ticks: { color: '#8888aa' }, grid: { color: 'rgba(42,42,85,0.5)' } },
+      y: { ticks: { color: '#8888aa' }, grid: { color: 'rgba(42,42,85,0.5)' }, position: 'left' },
+      y1: { ticks: { color: '#ffd166' }, grid: { drawOnChartArea: false }, position: 'right' }
+    } } });
+
+    const minCPL = Math.min(...wks.map(w => w.cost_per_lead));
+    const wTEl = document.getElementById(p + '-weeklyTable');
+    if (wTEl) {
+      wTEl.innerHTML = `<thead><tr><th>Semana</th><th>Período</th><th>Leads</th><th>Investimento</th><th>CPL</th><th>CTR</th><th>Impressões</th></tr></thead><tbody>` +
+        wks.map(w => `<tr class="${w.cost_per_lead === minCPL ? 'best-week' : ''}"><td>${w.week}</td><td>${w.period}</td><td>${w.leads}</td><td>${fmtR(w.spend)}</td><td>${fmtR(w.cost_per_lead)}</td><td>${fmtP(w.ctr_all)}</td><td>${fmtN(w.impressions)}</td></tr>`).join('') +
+        `</tbody>`;
+    }
+  }
+
+  // Funnel
+  const fEl = document.getElementById(p + '-funnel');
+  if (fEl) {
+    const steps = [
+      { num: fmtN(o.impressions), label: 'Impressões', pct: '' },
+      { num: fmtN(o.reach), label: 'Alcance', pct: ((o.reach/o.impressions)*100).toFixed(1) + '%' },
+      { num: o.clicks_all, label: 'Cliques', pct: fmtP(o.ctr_all) },
+      { num: o.link_clicks, label: 'Link clicks', pct: fmtP(o.link_click_ctr) },
+      { num: o.leads, label: 'Leads', pct: ((o.leads/o.link_clicks)*100).toFixed(1) + '%' }
+    ];
+    fEl.innerHTML = steps.map((s, i) => `
+      ${i > 0 ? `<div class="funnel-arrow">›</div>` : ''}
+      <div class="funnel-step">
+        <div class="funnel-box"><div class="funnel-num">${s.num}</div><div class="funnel-label">${s.label}</div></div>
+        ${s.pct ? `<div class="funnel-pct">${s.pct}</div>` : ''}
+      </div>`).join('');
+  }
+
+  // Analysis
+  const strengths = generateStrengths(d);
+  const weaknesses = generateWeaknesses(d);
+  const actions = generateActions(d);
+  const sEl = document.getElementById(prefix + '-strengths');
+  const wEl = document.getElementById(prefix + '-weaknesses');
+  const aEl = document.getElementById(prefix + '-actions');
+  if (sEl) sEl.innerHTML = strengths.map(s => `<div class="analysis-card positive"><div class="analysis-icon">${s.icon}</div><div class="analysis-title">${s.title}</div><div class="analysis-text">${s.text}</div><span class="analysis-badge badge-green">${s.badge}</span></div>`).join('');
+  if (wEl) wEl.innerHTML = weaknesses.map(s => `<div class="analysis-card warning"><div class="analysis-icon">${s.icon}</div><div class="analysis-title">${s.title}</div><div class="analysis-text">${s.text}</div><span class="analysis-badge badge-yellow">${s.badge}</span></div>`).join('');
+  if (aEl) aEl.innerHTML = actions.map(s => `<div class="analysis-card action"><div class="analysis-icon">${s.icon}</div><div class="analysis-title">${s.title}</div><div class="analysis-text">${s.text}</div><span class="analysis-badge badge-blue">${s.badge}</span></div>`).join('');
+
+  // Active banner
+  const abEl = document.getElementById(prefix + '-active-banner');
+  if (abEl) abEl.innerHTML = `<div><div class="c-name">${d.campaign_name}</div><div class="c-period">${d.date_range.start} – ${d.date_range.end}</div></div><span class="status-badge status-active">● ATIVA</span>`;
+}
+
+// ─── ANALYSIS GENERATORS ─────────────────────────────────────
+function generateStrengths(d) {
+  const o = d.overview;
+  const items = [];
+  if (o.cost_per_lead < 35) items.push({ icon: '✅', title: 'CPL Competitivo', text: `Custo por lead de ${fmtR(o.cost_per_lead)} para imóvel de alto padrão — resultado dentro do esperado para o segmento.`, badge: 'Positivo' });
+  const bestCreative = d.creative_breakdown?.sort((a,b) => b.leads - a.leads)[0];
+  if (bestCreative) items.push({ icon: '🎯', title: `Criativo ${bestCreative.ad_name} Dominante`, text: `O criativo ${bestCreative.ad_name} concentra a maior parte dos leads (${bestCreative.leads}). O algoritmo do Meta identificou o melhor ativo.`, badge: 'Eficiente' });
+  const bestGender = d.gender_breakdown?.sort((a,b) => a.cost_per_lead - b.cost_per_lead)[0];
+  if (bestGender) items.push({ icon: bestGender.gender === 'male' ? '👨' : '👩', title: `Público ${bestGender.gender === 'male' ? 'Masculino' : 'Feminino'} Eficiente`, text: `CPL de ${fmtR(bestGender.cost_per_lead)} — ${bestGender.leads} leads com melhor custo-benefício.`, badge: 'Destaque' });
+  const bestAge = d.age_breakdown?.filter(a => a.leads > 0).sort((a,b) => b.leads - a.leads)[0];
+  if (bestAge) items.push({ icon: '📊', title: `Faixa ${bestAge.age} Lidera`, text: `A faixa etária ${bestAge.age} anos responde por ${bestAge.leads} leads — o perfil mais ativo da campanha.`, badge: 'Foco' });
+  const bestPlat = d.platform_breakdown?.sort((a,b) => b.leads - a.leads)[0];
+  if (bestPlat) items.push({ icon: '📱', title: `${bestPlat.platform.charAt(0).toUpperCase() + bestPlat.platform.slice(1)} Gera Mais Leads`, text: `A plataforma ${bestPlat.platform} gerou ${bestPlat.leads} leads no período analisado.`, badge: 'Plataforma' });
+  return items;
+}
+
+function generateWeaknesses(d) {
+  const o = d.overview;
+  const items = [];
+  const genders = d.gender_breakdown?.sort((a,b) => b.cost_per_lead - a.cost_per_lead);
+  if (genders && genders.length >= 2) {
+    const worst = genders[0]; const best = genders[1];
+    const diff = ((worst.cost_per_lead - best.cost_per_lead) / best.cost_per_lead * 100).toFixed(0);
+    items.push({ icon: '⚠️', title: `Público ${worst.gender === 'male' ? 'Masculino' : 'Feminino'} com CPL Alto`, text: `CPL de ${fmtR(worst.cost_per_lead)} — ${diff}% acima do ${best.gender === 'male' ? 'masculino' : 'feminino'}. Revisar segmentação ou criativo para esse público.`, badge: 'Atenção' });
+  }
+  if (o.frequency > 2) items.push({ icon: '🔄', title: 'Frequência em Elevação', text: `Frequência atual de ${Number(o.frequency).toFixed(2)}. Acima de 2,5 indica saturação do público — monitorar semanalmente.`, badge: 'Monitorar' });
+  const noLeadCreatives = d.creative_breakdown?.filter(c => c.leads === 0);
+  if (noLeadCreatives?.length > 0) items.push({ icon: '🎨', title: 'Criativos Secundários sem Leads', text: `Os criativos além do principal não geraram leads. Orçamento desperdiçado em ativos sem performance.`, badge: 'Revisar' });
+  if (o.cpm > 30) items.push({ icon: '💸', title: 'CPM Elevado', text: `CPM de ${fmtR(o.cpm)} indica audiência competitiva. Considerar ajuste de horários ou públicos para reduzir custo de exibição.`, badge: 'Otimizar' });
+  items.push({ icon: '📉', title: 'CTR de Link clicks Abaixo do Clique Total', text: `Diferença entre Cliques (todos) e Link clicks indica interações sem intenção de conversão. Revisar CTA do anúncio.`, badge: 'Oportunidade' });
+  return items;
+}
+
+function generateActions(d) {
+  const o = d.overview;
+  const bestCreative = d.creative_breakdown?.sort((a,b) => b.leads - a.leads)[0];
+  const worstGender = d.gender_breakdown?.sort((a,b) => b.cost_per_lead - a.cost_per_lead)[0];
+  return [
+    { icon: '🚀', title: `Concentrar Verba no ${bestCreative?.ad_name || 'Melhor Criativo'}`, text: `Pausar criativos sem leads e direcionar 100% do orçamento para o ${bestCreative?.ad_name || 'criativo principal'} para maximizar conversões.`, badge: 'Ação Imediata' },
+    { icon: '🎯', title: `Criar Criativo para Público ${worstGender?.gender === 'male' ? 'Masculino' : 'Feminino'}`, text: `Desenvolver peça específica com linguagem e visual voltados para o público de maior CPL para reduzir o custo por lead.`, badge: 'Novo Criativo' },
+    { icon: '📅', title: 'Restringir para Faixas de Melhor Performance', text: 'Concentrar segmentação nas faixas 25-54 anos onde estão os leads. Excluir faixas sem conversão para evitar desperdício.', badge: 'Segmentação' },
+    { icon: '📊', title: 'Monitorar Frequência Semanalmente', text: 'Quando a frequência atingir 2,5, introduzir novos criativos para evitar saturação do público.', badge: 'Monitoramento' },
+    { icon: '💰', title: 'Testar Aumento de Verba no Facebook', text: 'Facebook apresenta CPL menor. Testar aumentar participação para 25-30% do orçamento total.', badge: 'Teste' },
+    { icon: '🔁', title: 'Atualizar Dashboard Semanalmente', text: 'Acompanhar evolução do CPL, frequência e leads toda segunda-feira para tomada de decisão ágil.', badge: 'Rotina' }
+  ];
+}
+
+// ─── RENDER OVERVIEW ─────────────────────────────────────────
+function renderOverview(oceana, bh) {
+  // Hero cards
+  const heroEl = document.getElementById('overviewHero');
+  [oceana, bh].forEach(d => {
+    const o = d.overview;
+    const div = document.createElement('div');
+    div.className = 'overview-campaign-card';
+    div.innerHTML = `
+      <div class="oc-header">
+        <div><div class="oc-name">${d.campaign_name}</div><div class="oc-period">${d.date_range.start} – ${d.date_range.end}</div></div>
+        <span class="status-badge status-active">● ATIVA</span>
+      </div>
+      <div class="oc-kpis">
+        <div class="oc-kpi"><div class="oc-kpi-label">Leads</div><div class="oc-kpi-value highlight">${o.leads}</div></div>
+        <div class="oc-kpi"><div class="oc-kpi-label">Investimento</div><div class="oc-kpi-value">${fmtR(o.spend)}</div></div>
+        <div class="oc-kpi"><div class="oc-kpi-label">CPL</div><div class="oc-kpi-value">${fmtR(o.cost_per_lead)}</div></div>
+        <div class="oc-kpi"><div class="oc-kpi-label">CTR</div><div class="oc-kpi-value">${fmtP(o.ctr_all)}</div></div>
+        <div class="oc-kpi"><div class="oc-kpi-label">Impressões</div><div class="oc-kpi-value">${fmtN(o.impressions)}</div></div>
+        <div class="oc-kpi"><div class="oc-kpi-label">CPM</div><div class="oc-kpi-value">${fmtR(o.cpm)}</div></div>
+      </div>`;
+    heroEl.appendChild(div);
+  });
+
+  // Comparison table
+  const oo = oceana.overview, bo = bh.overview;
+  const rows = [
+    { metric: 'Leads', o: oo.leads, b: bo.leads, fmt: v => v, higherBetter: true },
+    { metric: 'Investimento', o: oo.spend, b: bo.spend, fmt: fmtR, higherBetter: false },
+    { metric: 'Custo por Lead', o: oo.cost_per_lead, b: bo.cost_per_lead, fmt: fmtR, higherBetter: false },
+    { metric: 'CPM', o: oo.cpm, b: bo.cpm, fmt: fmtR, higherBetter: false },
+    { metric: 'CTR (todos)', o: oo.ctr_all, b: bo.ctr_all, fmt: fmtP, higherBetter: true },
+    { metric: 'Impressões', o: oo.impressions, b: bo.impressions, fmt: fmtN, higherBetter: true },
+    { metric: 'Alcance', o: oo.reach, b: bo.reach, fmt: fmtN, higherBetter: true },
+    { metric: 'Frequência', o: oo.frequency, b: bo.frequency, fmt: v => Number(v).toFixed(2), higherBetter: false }
+  ];
+  const tEl = document.getElementById('comparisonTable');
+  tEl.innerHTML = `<thead><tr><th>Métrica</th><th>🏌️ Oceana Golf</th><th>🏠 Blue Houses</th></tr></thead><tbody>` +
+    rows.map(r => {
+      const oBetter = r.higherBetter ? r.o > r.b : r.o < r.b;
+      const bBetter = r.higherBetter ? r.b > r.o : r.b < r.o;
+      return `<tr>
+        <td class="metric-name">${r.metric}</td>
+        <td class="${oBetter ? 'better' : bBetter ? 'worse' : 'neutral'}">${r.fmt(r.o)}${oBetter ? '<span class="winner-badge">✓</span>' : ''}</td>
+        <td class="${bBetter ? 'better' : oBetter ? 'worse' : 'neutral'}">${r.fmt(r.b)}${bBetter ? '<span class="winner-badge">✓</span>' : ''}</td>
+      </tr>`;
+    }).join('') + `</tbody>`;
+
+  // Bar charts
+  const campaigns = ['Oceana Golf', 'Blue Houses'];
+  const colors = ['#6c63ff', '#ff6b9d'];
+  mkChart('ov-chartLeads', { type: 'bar', data: { labels: campaigns, datasets: [{ data: [oo.leads, bo.leads], backgroundColor: colors, borderRadius: 8 }] }, options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } } });
+  mkChart('ov-chartSpend', { type: 'bar', data: { labels: campaigns, datasets: [{ data: [oo.spend, bo.spend], backgroundColor: colors, borderRadius: 8 }] }, options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } } });
+  mkChart('ov-chartCPL', { type: 'bar', data: { labels: campaigns, datasets: [{ data: [oo.cost_per_lead, bo.cost_per_lead], backgroundColor: colors, borderRadius: 8 }] }, options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } } });
+  mkChart('ov-chartCTR', { type: 'bar', data: { labels: campaigns, datasets: [{ data: [oo.ctr_all, bo.ctr_all], backgroundColor: colors, borderRadius: 8 }] }, options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } } });
+
+  // Gender comparison
+  const oGender = oceana.gender_breakdown || [];
+  const bGender = bh.gender_breakdown || [];
+  mkChart('ov-genderOceana', { type: 'doughnut', data: {
+    labels: oGender.map(g => g.gender === 'male' ? 'Masculino' : 'Feminino'),
+    datasets: [{ data: oGender.map(g => g.leads), backgroundColor: ['#6c63ff','#ff6b9d'], borderWidth: 0 }]
+  }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#8888aa' } } } } });
+  mkChart('ov-genderBH', { type: 'doughnut', data: {
+    labels: bGender.map(g => g.gender === 'male' ? 'Masculino' : 'Feminino'),
+    datasets: [{ data: bGender.map(g => g.leads), backgroundColor: ['#6c63ff','#ff6b9d'], borderWidth: 0 }]
+  }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#8888aa' } } } } });
+
+  // Platform comparison
+  const oPlat = oceana.platform_breakdown || [];
+  const bPlat = bh.platform_breakdown || [];
+  mkChart('ov-platOceana', { type: 'bar', data: {
+    labels: oPlat.map(p => p.platform.charAt(0).toUpperCase() + p.platform.slice(1)),
+    datasets: [{ data: oPlat.map(p => p.leads), backgroundColor: ['#6c63ff','#ff6b9d'], borderRadius: 6 }]
+  }, options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } } });
+  mkChart('ov-platBH', { type: 'bar', data: {
+    labels: bPlat.map(p => p.platform.charAt(0).toUpperCase() + p.platform.slice(1)),
+    datasets: [{ data: bPlat.map(p => p.leads), backgroundColor: ['#6c63ff','#ff6b9d'], borderRadius: 6 }]
+  }, options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } } });
+
+  // Consolidated
+  const totalLeads = oo.leads + bo.leads;
+  const totalSpend = oo.spend + bo.spend;
+  const avgCPL = totalSpend / totalLeads;
+  const totalImpressions = oo.impressions + bo.impressions;
+  const totalReach = oo.reach + bo.reach;
+  const cGrid = document.getElementById('consolidatedGrid');
+  if (cGrid) cGrid.innerHTML = [
+    { label: 'Total de Leads', value: totalLeads, sub: 'Todas as campanhas' },
+    { label: 'Total Investido', value: fmtR(totalSpend), sub: 'Todas as campanhas' },
+    { label: 'CPL Médio Geral', value: fmtR(avgCPL), sub: 'Média ponderada' },
+    { label: 'Total de Impressões', value: fmtN(totalImpressions), sub: 'Todas as campanhas' },
+    { label: 'Alcance Total', value: fmtN(totalReach), sub: 'Accounts Center accounts' },
+    { label: 'Campanhas Ativas', value: '2', sub: 'Oceana Golf + Blue Houses' }
+  ].map(i => `<div class="insight-item"><div class="i-label">${i.label}</div><div class="i-value">${i.value}</div><div class="i-sub">${i.sub}</div></div>`).join('');
+}
+
+// ─── EXPORT PDF ───────────────────────────────────────────────
+function exportPDF() { window.print(); }
+
+// ─── INIT ─────────────────────────────────────────────────────
+async function init() {
+  const [oceana, bh] = await Promise.all([
+    fetch('data/oceana.json').then(r => r.json()),
+    fetch('data/blue_houses.json').then(r => r.json())
+  ]);
+  document.getElementById('lastUpdate').textContent = 'Última atualização: ' + new Date(oceana.last_updated).toLocaleDateString('pt-BR');
+  renderCampaignTab('oceana', oceana);
+  renderCampaignTab('bh', bh);
+  renderOverview(oceana, bh);
+}
+init();
+</script>
+</body>
+</html>
